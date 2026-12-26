@@ -224,10 +224,12 @@ function letter(text, family) {
   return c;
 }
 
-export async function sunlight(root, { family = "Alexandria", base = "img/", day = [6, 18] } = {}) {
+/** Resolves to the light, or to null where the browser cannot draw it. Rejects if a picture or shader fails.
+    lost and found are called when the graphics card drops the page and when it comes back. */
+export async function sunlight(root, { family = "Alexandria", base = "img/", day = [6, 18], lost, found } = {}) {
   const canvas = root.querySelector("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-  if (!gl) { root.dataset.plain = ""; return null; }
+  if (!gl) return null;
   await document.fonts.load(`680 100px ${family}`, "مفتوح OPEN");
   const build = (fragment) => {
     const p = gl.createProgram();
@@ -241,10 +243,6 @@ export async function sunlight(root, { family = "Alexandria", base = "img/", day
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); }
     return { p, at };
   };
-  const first = build(slats(data.screen)), second = build(room(data.screen, data));
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const texture = (source, mips) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     if (source) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -254,25 +252,44 @@ export async function sunlight(root, { family = "Alexandria", base = "img/", day
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
-  const open = texture(null, true), frame = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, open, 0);
   const words = new Map(), wordOf = (text) => { if (!words.has(text)) words.set(text, texture(letter(text, family), true)); return words.get(text); };
   const views = {};
+  // everything that lives on the graphics card. Made once, and again if the card drops the page.
+  let first, second, open, frame;
+  const setup = () => {
+    first = build(slats(data.screen)); second = build(room(data.screen, data));
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    open = texture(null, true); frame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, open, 0);
+    words.clear();
+    for (const v of Object.values(views)) v.textures = v.pictures.map((p) => texture(p, true));
+  };
+  setup();
   const load = async (name) => {
     if (views[name]) return views[name];
     const pictures = await Promise.all(LIGHTS.map((l) => picture(`${base}${name}-${l}.webp`)));
     const v = data.views[name], sub = (a, b) => a.map((x, i) => x - b[i]), unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const ahead = unit(sub(v.look, v.eye)), right = unit(cross(ahead, [0, 0, 1])), up = cross(right, ahead), wide = 18 / v.lens;
-    return (views[name] = { textures: pictures.map((p) => texture(p, true)), ahead, right, up, eye: v.eye, half: [wide, (wide * v.size[1]) / v.size[0]], ratio: v.size[0] / v.size[1], focus: v.focus });
+    return (views[name] = { pictures, textures: pictures.map((p) => texture(p, true)), ahead, right, up, eye: v.eye, half: [wide, (wide * v.size[1]) / v.size[0]], ratio: v.size[0] / v.size[1], focus: v.focus });
   };
 
-  let hour = 12, from = "", to = "", turn = 1, light = null, now = null, asked = false, wait = null;
+  let hour = 12, from = "", to = "", turn = 1, light = null, now = null, asked = false, gone = false;
+  // while the sun is moving, a slow phone draws fewer pixels to stay smooth; a still picture is always drawn sharp
+  let moving = false, was = false, drawn = 0, run = 0, slow = 0, less = 1;
   const draw = () => {
     asked = false;
-    if (!now || !to) return;
-    const cap = Math.min(devicePixelRatio || 1, 2), room_ = canvas.clientWidth * canvas.clientHeight, k = Math.min(cap, Math.sqrt(5.2e6 / room_));
+    if (gone || !now || !to) return;
+    const t = performance.now(), gap = t - drawn;
+    if (moving && was && gap < 100) {
+      if (++run > 8) slow = gap > 22 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow >= 6 && less > 0.5) { less = Math.max(0.5, less * 0.82); slow = 0; run = 0; }
+    } else { run = 0; slow = 0; }
+    was = moving; drawn = t;
+    const cap = Math.min(devicePixelRatio || 1, 2), room_ = canvas.clientWidth * canvas.clientHeight, k = Math.min(cap, Math.sqrt(5.2e6 / room_)) * (moving ? less : 1);
     const w = Math.round(canvas.clientWidth * k), h = Math.round(canvas.clientHeight * k);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     light = lightAt(hour, day);
@@ -302,15 +319,18 @@ export async function sunlight(root, { family = "Alexandria", base = "img/", day
   const ask = () => { if (!asked) { asked = true; requestAnimationFrame(draw); } };
   const fit = async () => {
     const name = canvas.clientWidth / canvas.clientHeight < 0.8 ? "tall" : "wide";
-    wait = load(name); const got = await wait;
+    const got = await load(name);
     if (canvas.clientWidth / canvas.clientHeight < 0.8 === (name === "tall")) { now = got; ask(); }
   };
-  new ResizeObserver(fit).observe(canvas);
+  const drop = () => { gone = true; lost?.(); };
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); drop(); });
+  canvas.addEventListener("webglcontextrestored", () => { setup(); gone = false; found?.(); ask(); });
   await fit();
-  canvas.addEventListener("webglcontextlost", () => { root.dataset.plain = ""; });
+  new ResizeObserver(() => fit().catch(drop)).observe(canvas);
   return {
-    /** Show an hour (24 and over is after midnight) and a word. turn runs from the old word (0) to the new one (1). */
-    show(h, word, old = word, t = 1) { hour = h; to = word; from = old; turn = t; ask(); },
+    /** Show an hour (24 and over is after midnight) and a word. turn runs from the old word (0) to the new one (1).
+        move says more frames follow at once, so this one may be drawn lighter. */
+    show(h, word, old = word, t = 1, move = false) { hour = h; to = word; from = old; turn = t; moving = move; ask(); },
     /** Where the lit word is on the page, in CSS pixels */
     where() {
       const box = canvas.getBoundingClientRect(), ratio = box.width / box.height, wide = Math.min(1, ratio / now.ratio), tall = Math.min(1, now.ratio / ratio);
@@ -322,6 +342,6 @@ export async function sunlight(root, { family = "Alexandria", base = "img/", day
       }
       return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
     },
-    draw, day, get hour() { return hour; },
+    draw, day, get hour() { return hour; }, get less() { return less; },
   };
 }

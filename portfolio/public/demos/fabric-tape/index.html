@@ -6,18 +6,31 @@
 <link rel="icon" href="data:,">
 <title>اسحب المتر على قد ما تبي</title>
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="شريط القماش، صفحة منتج لمتجر أقمشة">
+<meta property="og:description" content="اسحب المتر وشوف السعر. جرّبها من جوالك.">
+<meta property="og:image" content="https://fhdbssam.com/share-fabric-tape.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="قماش بالمتر. اسحب المتر وشوف السعر.">
 <link rel="stylesheet" href="page.css">
+<link rel="modulepreload" href="metre.js">
+<link rel="preload" as="fetch" crossorigin href="img/tape.webp">
+<link rel="preload" as="fetch" crossorigin href="img/cloth.webp">
+<link rel="preload" as="fetch" crossorigin href="img/along.png">
+<link rel="preload" as="fetch" crossorigin href="img/folds.webp">
+<link rel="preload" as="fetch" crossorigin href="img/digits.webp">
 </head>
 <body>
 <main class="metre" data-min="1" data-max="2.5" data-step="0.05" data-start="1" data-price="60">
   <canvas aria-hidden="true"></canvas>
-  <header class="top"><div><span class="brand" data-ar="اسم المتجر" data-en="Shop name">اسم المتجر</span><span class="concept" data-ar="نموذج تصوّري مستقل" data-en="Independent concept">نموذج تصوّري مستقل</span></div><nav><a class="about" href="/?lang=ar#files/designs/fabric-tape" data-ar="العودة إلى النموذج" data-en="Back to sample">العودة إلى النموذج</a><button type="button" data-language lang="en">English</button></nav></header>
+  <header class="top"><div><span class="brand" data-ar="اسم المتجر" data-en="Shop name">اسم المتجر</span><span class="concept" data-ar="نموذج تصوّري مستقل" data-en="Independent concept">نموذج تصوّري مستقل</span></div><nav><a class="about" href="/?lang=ar#files/designs/fabric-tape" data-ar="تصميم فهد البسام" data-en="By Fahad">تصميم فهد البسام</a><button type="button" data-language lang="en">English</button></nav></header>
   <div class="words">
-    <h1 data-ar="اسحب المتر على قد ما تبي" data-en="Pull the metre to the length you need">اسحب المتر على قد ما تبي</h1>
+    <h1 data-ar="اسحب المتر على قد ما تبي" data-en="Pull the metre to the length you need" data-plain-ar="اختر الطول على قد ما تبي" data-plain-en="Choose the length you need">اسحب المتر على قد ما تبي</h1>
     <p data-ar="صوف شتوي للثياب، عرض القماش 150&nbsp;سم" data-en="Winter wool, 150 cm wide">صوف شتوي للثياب، عرض القماش 150&nbsp;سم</p>
   </div>
-  <div data-pull role="slider" tabindex="0" aria-label="طول القماش" data-label-ar="طول القماش" data-label-en="Cloth length" aria-valuemin="1" aria-valuemax="2.5" aria-valuenow="1"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></i></div>
+  <div data-pull role="slider" tabindex="0" aria-label="طول القماش" data-label-ar="طول القماش" data-label-en="Cloth length" aria-valuemin="1" aria-valuemax="2.5" aria-valuenow="1"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></i><b data-tip aria-hidden="true"></b></div>
   <div class="buy">
     <dl>
       <div><dt data-ar="الطول" data-en="Length">الطول</dt><dd><output data-length>1.00</output><span data-ar="متر" data-en="m">متر</span>

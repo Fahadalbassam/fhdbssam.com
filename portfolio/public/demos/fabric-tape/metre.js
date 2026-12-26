@@ -139,11 +139,14 @@ export async function metre(root) {
   const listeners = new Set();
   let want = Number(root.dataset.start), now = want, speed = 0, sway = 0, swaySpeed = 0;
   let dragging = false, raf = 0, last = 0, view = null, draw = null;
+  // Pixels drawn for each CSS pixel while the tape moves. It drops if this device cannot keep up;
+  // the frame the tape comes to rest on is always drawn at the screen's own sharpness.
+  let moving = 2, slow = 0;
 
   // How much of the width the word fills. It grows first, then the camera backs away.
   const share = (metres) => {
     const narrow = root.clientWidth < 700;
-    const from = narrow ? 0.74 : 0.6, to = narrow ? 0.9 : 0.89;
+    const from = narrow ? 0.68 : 0.6, to = narrow ? 0.92 : 0.89;
     const t = clamp(Math.log(metres / min) / Math.log(max / min), 0, 1);
     return from + (to - from) * t;
   };
@@ -152,7 +155,7 @@ export async function metre(root) {
     const extra = metres * 1000 - BASE;
     const width = WORD.right - TIP.x + extra;
     const scale = (w * share(metres)) / width;
-    const edge = w * (narrow ? 0.05 : 0.0425);
+    const edge = w * (narrow ? 0.04 : 0.0425);
     const middle = h * (narrow ? (h < 620 ? 0.53 : 0.46) : h < 560 ? 0.55 : 0.5);
     const eyeX = WORD.right + edge / scale - w / 2 / scale;
     const eyeY = WORD.middle + (middle - h / 2) / scale;
@@ -160,10 +163,10 @@ export async function metre(root) {
     return { w, h, extra, scale, eyeX, eyeY, tip };
   };
 
-  const show = () => {
+  const show = (crisp = !raf && !dragging) => {
     view = layout(now);
     handle.style.transform = `translate(${view.tip.x}px, ${view.tip.y}px)`;
-    draw?.(view, sway);
+    draw?.(view, sway, crisp);
   };
   const tell = () => {
     const metres = Math.round(want / step) * step;
@@ -184,10 +187,13 @@ export async function metre(root) {
   };
   const tick = (time) => {
     const busy = move(last ? (time - last) / 1000 : 1 / 60);
+    // four frames in a row slower than 30 a second: draw fewer pixels while moving
+    slow = last && time - last > 34 ? slow + 1 : 0;
+    if (slow > 3 && moving > 1) { moving -= 0.5; slow = 0; }
     last = time;
-    show();
     raf = busy || dragging ? requestAnimationFrame(tick) : 0;
-    if (!raf) last = 0;
+    if (!raf) last = slow = 0;
+    show();
   };
   const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
   const set = (metres, snap = true) => {
@@ -222,7 +228,7 @@ export async function metre(root) {
     const to = e.key === "Home" ? min : e.key === "End" ? max : by ? want + by : null;
     if (to !== null) { e.preventDefault(); set(to); }
   });
-  new ResizeObserver(show).observe(root);
+  new ResizeObserver(() => show()).observe(root);
 
   const api = {
     set, get length() { return want; }, min, max, step,
@@ -269,8 +275,8 @@ export async function metre(root) {
         gl.uniform1i(gl.getUniformLocation(program, name), i);
       });
       const at = Object.fromEntries(["size", "eye", "scale", "extra", "sway"].map((n) => [n, gl.getUniformLocation(program, n)]));
-      draw = (v, off) => {
-        const ratio = Math.min(devicePixelRatio || 1, 2), w = Math.round(v.w * ratio), h = Math.round(v.h * ratio);
+      draw = (v, off, crisp) => {
+        const ratio = Math.min(devicePixelRatio || 1, crisp ? 3 : moving), w = Math.round(v.w * ratio), h = Math.round(v.h * ratio);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         gl.viewport(0, 0, w, h);
         gl.uniform2f(at.size, w, h); gl.uniform2f(at.eye, v.eyeX, v.eyeY);
@@ -280,7 +286,9 @@ export async function metre(root) {
     };
     build();
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); draw = null; root.dataset.plain = ""; });
-    canvas.addEventListener("webglcontextrestored", () => { build(); delete root.dataset.plain; show(); });
+    canvas.addEventListener("webglcontextrestored", () => {
+      try { build(); delete root.dataset.plain; show(); } catch (error) { console.error("The tape could not be drawn again:", error); draw = null; }
+    });
     show();
     root.dataset.ready = "";
   } catch (error) {

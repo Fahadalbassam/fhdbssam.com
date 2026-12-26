@@ -1,1 +1,2 @@
 [data-list][hidden],[data-for][hidden]{display:block!important}[data-for=idle],[data-booking],[data-wa],.check .picks{display:none!important}
+.answer div+div{margin-top:1.3rem;padding-top:1.2rem;border-top:1px solid var(--rule)}

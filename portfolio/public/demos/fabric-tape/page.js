@@ -1,13 +1,28 @@
-import { metre } from "./metre.js";
 const root = document.querySelector(".metre"), $ = (s) => document.querySelector(s);
 const price = Number(root.dataset.price);
-let ar = true, cart = 0;
-const tape = await metre(root);
+let ar = new URLSearchParams(location.search).get("lang") !== "en", cart = 0, tape = null;
+// the words come first, in the right language. The tape follows once it is drawn
+const speak = () => {
+  const key = ar ? "ar" : "en";
+  document.documentElement.lang = key; document.documentElement.dir = ar ? "rtl" : "ltr";
+  for (const e of document.querySelectorAll("[data-ar]")) e.textContent = e.dataset[key];
+  // without graphics there is no metre to pull, only the buttons
+  if (tape && !root.hasAttribute("data-ready")) $("h1").textContent = $("h1").dataset[ar ? "plainAr" : "plainEn"];
+  for (const e of document.querySelectorAll("[data-label-ar]")) e.setAttribute("aria-label", ar ? e.dataset.labelAr : e.dataset.labelEn);
+  const b = $("[data-language]"); b.textContent = ar ? "English" : "العربية"; b.lang = ar ? "en" : "ar";
+  document.title = $("h1").textContent;
+  $(".about").href = `/?lang=${key}#files/designs/fabric-tape`;
+  tape?.set(tape.length);
+};
+$("[data-language]").onclick = () => { ar = !ar; speak(); };
+if (!ar) speak();
+tape = await (await import("./metre.js")).metre(root);
 tape.on((m) => {
   $(".note").textContent = "";
   $("[data-length]").textContent = m.toFixed(2);
   const total = Math.round(m * price * 100) / 100;
   $("[data-total]").textContent = Number.isInteger(total) ? total : total.toFixed(2);
+  $("[data-tip]").textContent = `${m.toFixed(2)} ${ar ? "متر" : "m"}`;
   $("[data-pull]").setAttribute("aria-valuetext", ar ? `${m.toFixed(2)} متر، ${total} ريال` : `${m.toFixed(2)} metres, ${total} SAR`);
   $("[data-less]").disabled = m <= tape.min + 1e-6;
   $("[data-more]").disabled = m >= tape.max - 1e-6;
@@ -20,18 +35,7 @@ $(".add").onclick = () => {
   const now = tape.length.toFixed(2), all = cart.toFixed(2);
   $(".note").textContent = ar ? `أُضيف ${now} متر. في السلة التجريبية ${all} متر.` : `Added ${now} m. The demo cart has ${all} m.`;
 };
-const speak = () => {
-  const key = ar ? "ar" : "en";
-  document.documentElement.lang = key; document.documentElement.dir = ar ? "rtl" : "ltr";
-  for (const e of document.querySelectorAll("[data-ar]")) e.textContent = e.dataset[key];
-  for (const e of document.querySelectorAll("[data-label-ar]")) e.setAttribute("aria-label", ar ? e.dataset.labelAr : e.dataset.labelEn);
-  const b = $("[data-language]"); b.textContent = ar ? "English" : "العربية"; b.lang = ar ? "en" : "ar";
-  document.title = $("h1").textContent;
-  $(".about").href = `/?lang=${key}#files/designs/fabric-tape`;
-  tape.set(tape.length);
-};
-$("[data-language]").onclick = () => { ar = !ar; speak(); };
-if (new URLSearchParams(location.search).get("lang") === "en") { ar = false; speak(); }
+if (!ar || !root.hasAttribute("data-ready")) speak();
 // one small tug when the page opens, to show that it moves
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !root.hasAttribute("data-film")) {
   let touched = false;

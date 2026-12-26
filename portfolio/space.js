@@ -33,16 +33,16 @@ const img = (src, alt = '', cls = '', big = large(src)) => html`<img class="${cl
 // A write-up has many pictures. The first two are enough while it is closed; the rest load as the reader gets to them.
 const storyPicture = () => { let n = 0; return (src, alt, moving) => n++ < 2 ? img(src, alt) : html`<img data-later="${moving ?? large(src)}" alt="${alt}">` }
 const icon = name => html`<img class="mini" data-src="${mark(name)}" alt="">`
-const wake = el => { for (const i of el.querySelectorAll('img[data-src]')) { i.src = i.dataset.src; i.removeAttribute('data-src') } }
+const wake = (el, first) => { for (const i of el.querySelectorAll('img[data-src]')) { if (first && !first.contains(i)) i.fetchPriority = 'low'; i.src = i.dataset.src; i.removeAttribute('data-src') } }
 const outside = (label, href) => html`<a class="out" href="${href}" target="_blank" rel="noopener noreferrer">${t(label)}</a>`
 const inside = (label, href) => html`<a class="see" href="${href}">${t(label)}</a>`
-const chat = (message, about) => html`<a class="see" href="https://wa.me/${PHONE.replace(/\D/g, '')}?text=${encodeURIComponent(t(message).replace('{}', t(about)))}" target="_blank" rel="noopener">${t('Message me on WhatsApp')}</a>` // opens a chat with me, with the message written but not sent
+const chat = (message, about, label = 'Message me on WhatsApp', cls = 'see') => html`<a class="${cls}" href="https://wa.me/${PHONE.replace(/\D/g, '')}?text=${encodeURIComponent(t(message).replace('{}', t(about)))}" target="_blank" rel="noopener">${t(label)}</a>` // opens a chat with me, with the message written but not sent
 const estimate = from => html`<a class="${from ? 'see' : 'out'}" href="${inThisLanguage('/estimate/')}${from ? '&from=' + from : ''}">${t('Get a website estimate')}</a>` // from: the sample it was opened from
 const letter = (label, about) => html`<a class="see" href="mailto:${EMAIL}?subject=${encodeURIComponent(t(about))}">${t(label)}</a>`
 // where to go from a file: the thing itself first, then its code, its story and what belongs with it
-const first = f => html`<div class="ways">${f.demo && outside(f.demoName ?? 'Open demo', (!rtl() && f.demoEn) || f.demo)}${f.link && outside(...f.link)}${f.estimate === true && estimate()}</div>`
-const ways = f => html`<div class="ways more">${f.how && inside('How I built it', '#files/how-i-built-it/' + f.how)}${(f.see ?? []).map(([label, href]) => inside(label, href))}${typeof f.estimate === 'string' && estimate(f.estimate)}${f.ask && html`<span class="ask">${t(f.ask)}</span>`}${f.mail && letter(...f.mail)}${f.chat && chat(f.chat, f.title)}${copyButton()}</div>`
-const words = f => html`<h2>${t(f.title)}</h2><p class="tag">${t(f.tag)}</p>${f.label && html`<p class="label">${t(f.label)}</p>`}<p>${t(f.text)}</p>${(f.demo || f.link || f.estimate === true) && first(f)}
+const first = f => html`<div class="ways">${f.demo && outside(f.demoName ?? 'Open demo', (!rtl() && f.demoEn) || f.demo)}${f.link && outside(...f.link)}${f.ask && chat(f.chat, f.title, f.ask, 'out')}${f.estimate === true && estimate()}</div>`
+const ways = f => html`<div class="ways more">${f.how && inside('How I built it', '#files/how-i-built-it/' + f.how)}${(f.see ?? []).map(([label, href]) => inside(label, href))}${typeof f.estimate === 'string' && estimate(f.estimate)}${f.mail && letter(...f.mail)}${f.chat && !f.ask && chat(f.chat, f.title)}${copyButton()}</div>`
+const words = f => html`<h2>${t(f.title)}</h2><p class="tag">${t(f.tag)}</p>${f.label && html`<p class="label">${t(f.label)}</p>`}<p>${t(f.text)}</p>${f.covers && html`<div class="tries">${f.covers.map(id => DATA.find(d => d.id === 'designs').files.find(x => x.id === id)).map(x => html`<a href="#files/designs/${x.id}">${img(x.src)}<span>${t(x.title)}</span></a>`)}</div>`}${(f.demo || f.link || f.estimate === true) && first(f)}
   ${f.bands && html`<dl class="bands">${f.bands.map(([n, s]) => html`<div><dt>${t(n)}</dt><dd>${s.toFixed(1)}</dd></div>`)}</dl>`}
   ${(f.lists ?? []).map(([name, items]) => html`<h3>${t(name)}</h3><ul>${items.map(i => html`<li>${t(i)}</li>`)}</ul>`)}
   ${f.points.length > 0 && html`<ul>${[...f.points, f.role].filter(Boolean).map(p => html`<li>${t(p)}</li>`)}</ul>`}${ways(f)}`
@@ -91,8 +91,8 @@ export function mountSpace(root, crumbs) {
   function build() { // again whenever the language changes
     moved.clear()
     render(root, html`
-      <section class="intro"><p>${t('Always learning,\nalways will be.')}</p><p class="who">${t('Computer Science student in Dammam. Looking for a Summer 2027 co-op.')}</p>
-        <div><a class="narrow-only" href="#files/designs">${t('Design Work')}</a><a class="narrow-only" href="#files">${t('All files')}</a><a class="clock" href="#timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>${t('Timeline')}</a>${outside('GitHub', 'https://github.com/Fahadalbassam')}${outside('LinkedIn', 'https://www.linkedin.com/in/fahad-albassam-2a489727b/')}</div></section>
+      <section class="intro"><p>${t('Always learning,\nalways will be.')}</p><p class="who">${t('Computer Science student in Dammam. Looking for a Summer 2027 co-op.')} <a href="#files/designs/website-samples">${t('I also build websites for businesses.')}</a></p>
+        <div><a class="narrow-only" href="#files/designs">${t('Design Work')}</a><a class="clock" href="#timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>${t('Timeline')}</a>${outside('GitHub', 'https://github.com/Fahadalbassam')}${outside('LinkedIn', 'https://www.linkedin.com/in/fahad-albassam-2a489727b/')}</div></section>
       ${DATA.map(d => html`
         <a class="folder" data-id="${d.id}"><svg viewBox="0 0 200 160" aria-hidden="true"><path d="M14 6H64C80 6 80 26 96 26H186Q200 26 200 40V146Q200 160 186 160H14Q0 160 0 146V20Q0 6 14 6Z"/></svg>
           ${d.files.slice(0, 3).map(f => html`<span class="peek" aria-hidden="true">${f.src ? img(f.src) : f.tools ? f.tools.slice(0, 4).map(([, logo]) => icon(logo)) : t(f.title)}</span>`)}
@@ -118,7 +118,7 @@ export function mountSpace(root, crumbs) {
     front = folders.filter(f => !f.data.extra)
     show()
     settle()
-    if (bag) for (const el of [...front.map(f => f.tab), ...samples().map(f => f.item)]) wake(el); else wake(root)
+    if (bag) for (const el of [...front.map(f => f.tab), ...samples().map(f => f.item)]) wake(el); else wake(root, folders.find(f => f.data === now.folder)?.tab.nextElementSibling) // what is open comes first
   }
 
   // x is measured from the side reading starts on, so Arabic mirrors by itself
@@ -144,7 +144,7 @@ export function mountSpace(root, crumbs) {
     root.classList.toggle('narrow', !wide); root.classList.toggle('row', row)
     const files = folders.flatMap(f => f.files), width = f => Math.min(f.story ? 1080 : f.tools ? 700 : 560, W - edge * 2)
     for (const { data: f, item } of files) if (!f.src) { item.style.width = width(f) + 'px'; item.style.height = 'auto' }
-    for (const x of files) x.shape = !x.data.src ? { w: width(x.data), h: Math.min(Math.max(x.item.offsetHeight + 1, width(x.data) * (x.data.tools ? 0.68 : 0.8)), H - 24) } : x.data.shots ? { ...SHOTS, open: openHeight(x.data) } : x.data.logo ? { w: 480, h: 360 } : { w: 600, h: 600 * SHAPES[x.data.src][1] / SHAPES[x.data.src][0] }
+    for (const x of files) x.shape = !x.data.src ? { w: width(x.data), h: Math.min(Math.max(x.item.offsetHeight + 1, width(x.data) * (x.data.tools ? 0.68 : 0.62)), H - 24) } : x.data.shots ? { ...SHOTS, open: openHeight(x.data) } : x.data.logo ? { w: 480, h: 360 } : { w: 600, h: 600 * SHAPES[x.data.src][1] / SHAPES[x.data.src][0] }
     for (const { item, shape } of files) size(item, shape.w, shape.h)
     // the CV: a real A4 page on a computer; on a phone its words are set to the width of the screen
     paper = wide ? A4 : { w: W - 24, h: H - 12 - SAVE }
@@ -197,7 +197,7 @@ export function mountSpace(root, crumbs) {
       const mine = d.files.flatMap((f, k) => f.section === s.id ? [k] : []), title = ul.querySelector(`[data-section="${s.id}"]`), li = k => ul.querySelector(`[data-row="${d.files[k].id}"]`)
       tops[s.id] = head + y; title.style.height = 'auto'; title.style.width = tw + 'px'; const tall = title.offsetHeight; at(title, 0, tw, tall); y += tall + 12
       if (s.covers) {
-        const cols = wide || row ? 3 : 1, w = (tw - gap * (cols - 1)) / cols, h = w * SHOTS.h / SHOTS.w, under = 62
+        const cols = tw >= 640 ? 3 : 1, w = (tw - gap * (cols - 1)) / cols, h = w * SHOTS.h / SHOTS.w, under = 62
         mine.forEach((k, i) => { const x = (i % cols) * (w + gap); at(li(k), x, w, h + under); li(k).style.setProperty('--cover', h + 'px'); spots[k] = { x, y: head + y, w, h }; if (i % cols === cols - 1 || i === mine.length - 1) y += h + under + gap })
       } else for (const k of mine) { at(li(k), 0, tw, high); spots[k] = { x: pad, y: head + y + (high - box.h) / 2, w: box.w, h: box.h }; y += high }
       y += wide ? 26 : 18
@@ -337,24 +337,30 @@ export function mountSpace(root, crumbs) {
     })
     await Promise.allSettled(sharper) // without it the small one stays
   }
+  // covers in the list are shown large, so the small version is not enough there
+  function sharpCovers() {
+    const big = !now.file && now.folder?.sections?.filter(s => s.covers).map(s => s.id)
+    if (big) for (const f of folders.find(x => x.data === now.folder).files) { const i = big.includes(f.data.section) && f.item.querySelector('.cover img[data-large]'); if (i) { i.src = i.dataset.large; i.removeAttribute('data-large'); i.removeAttribute('data-src') } }
+  }
   function settle() { root.classList.add('jump'); measure(); layout(); void root.offsetWidth; root.classList.remove('jump') } // place everything without animating
 
   // The opening: a bag stands on the empty page until it is pressed or scrolled, then tips over. Everything in it falls out onto the ground, and is lifted to its place as the bag is pulled away.
   // It plays over the finished layout, so stopping it at any moment leaves the page exactly as it should be.
   const SEEN = 'bag-seen'
   const seen = () => { try { return sessionStorage.getItem(SEEN) } catch { return false } } // storage can be blocked
-  let bag = null, falling = false, playing = []
+  let bag = null, held = false, falling = false, playing = []
   const samples = () => front.flatMap(f => f.files.slice(0, frame().wide && f.files.length > 3 && f.data.id !== 'toolkit' ? 2 : 1).map(file => ({ ...file, home: folders.indexOf(f) })))
   function skip() {
     if (!bag) return
     for (const a of playing) a.cancel()
     wake(root); playing = []; bag.remove(); bag = null; falling = false; root.inert = false; root.classList.remove('waiting', 'unpacking')
+    if (held && !now.folder && !now.sheet) front[0].tab.focus({ preventScroll: true }) // the keyboard carries on from what came out
     for (const el of [...folders.map(f => f.tab), ...folders.flatMap(f => f.files.map(x => x.item)), cv]) { el.classList.remove('thrown', 'filed'); el.style.zIndex = '' }
   }
   let ready = null // everything the opening shows has loaded
   // everything that will fly is drawn while the bag still stands, so the push itself has nothing left to prepare
   const prepare = () => { if (bag && !falling) for (const el of [...front.map(f => f.tab), ...samples().map(f => f.item), cv]) el.classList.add('thrown') }
-  const open = () => ready.then(spill, skip) // without its pictures there is nothing to play, so the page just opens
+  const open = () => { held = document.activeElement?.id === 'bag'; return ready.then(spill, skip) } // without its pictures there is nothing to play, so the page just opens
   function spill() {
     if (!bag || falling) return
     falling = true
@@ -443,7 +449,7 @@ export function mountSpace(root, crumbs) {
   addEventListener('hashchange', () => {
     skip(); viewer.close()
     before = now; now = read(); aim = now.section
-    show(); layout()
+    show(); layout(); sharpCovers()
     const find = f => folders.flatMap(x => x.files).find(x => x.data === f)
     if (now.file) sharpen(find(now.file))
     // keyboard and screen-reader focus follows what opened, and returns to where it came from
@@ -499,7 +505,7 @@ export function mountSpace(root, crumbs) {
     placed(el) { const [, cap] = pair(el); if (cap) moved.set(cap, moved.get(el)); for (const x of moved.keys()) draw(x) },
   })
   if (!now.folder && !now.sheet && !now.browsing && !seen() && !matchMedia('(prefers-reduced-motion: reduce)').matches) { bag = messengerBag(open); root.classList.add('waiting'); root.inert = true }
-  build(); if (now.file) sharpen(folders.flatMap(x => x.files).find(x => x.data === now.file)); onLanguage(() => { if (falling) skip(); build(); bag?.label() })
+  build(); if (now.file) sharpen(folders.flatMap(x => x.files).find(x => x.data === now.file)); sharpCovers(); onLanguage(() => { if (falling) skip(); build(); sharpCovers(); bag?.label() })
   // a new window size: everything glides to the best arrangement for it, also what was dragged away
   let first = true
   const sized = new Promise(done => new ResizeObserver(() => { if (falling) skip(); drag.drop(); moved.clear(); if (first || bag) settle(); else { measure(); layout() } first = false; done() }).observe(root))

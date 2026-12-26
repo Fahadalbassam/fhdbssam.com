@@ -30,10 +30,15 @@
     if (day.getUTCDay() !== 5 && day.getUTCDay() !== 6) days.push(day);
   }
   $("[data-days]")?.append(...days.map((day, i) => {
+    // Each day is a small calendar leaf: weekday, number, month. The slip prints the date in full.
     const label = document.createElement("label"), input = document.createElement("input"), span = document.createElement("span");
     label.className = "pick";
     Object.assign(input, { type: "radio", name: "day", id: `day-${i}`, value: day.toISOString().slice(0, 10), checked: i === 0 });
-    span.textContent = format({ weekday: arabic ? "long" : "short", day: "numeric", month: "long" }).format(day);
+    input.dataset.full = format({ weekday: "long", day: "numeric", month: "long" }).format(day);
+    const part = (options, tag = "small") => Object.assign(document.createElement(tag), { textContent: format(options).format(day) });
+    const number = part({ day: "numeric" }, "b");
+    number.className = "num";
+    span.append(part({ weekday: arabic ? "long" : "short" }), " ", number, " ", part({ month: arabic ? "long" : "short" }));
     label.append(input, span);
     return label;
   }));
@@ -52,7 +57,7 @@
     const wrong = ["name", "phone"].filter((name) => !test(name));
     if (wrong.length) return booking.elements[wrong[0]].focus();
     const label = (name) => $(`input[name=${name}]:checked + span`, booking).textContent;
-    $("[data-when]").textContent = label("day");
+    $("[data-when]").textContent = $("input[name=day]:checked", booking).dataset.full;
     for (const name of ["time", "service"]) $(`[data-what=${name}]`).textContent = label(name);
     $("[data-what=name]").textContent = booking.elements.name.value.trim();
     booking.hidden = true;

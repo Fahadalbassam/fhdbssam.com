@@ -10,9 +10,14 @@ html,body{height:100%}
 body{margin:0;background:var(--room);color:var(--text);font-family:"Plex Arabic",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--text);outline-offset:3px}
-.sun{position:relative;height:100vh;height:100svh;min-height:340px;overflow:hidden;background:var(--room)}
-.sun[data-plain]{background:url(img/still.webp) center/cover}
-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+/* while the pictures come: the room before dawn, in a kilobyte */
+.sun{position:relative;height:100vh;height:100svh;min-height:340px;overflow:hidden;background:var(--room) url(data:image/webp;base64,UklGRuwCAABXRUJQVlA4WAoAAAAgAAAAOwAAIQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg/gAAAJAHAJ0BKjwAIgA+nUCbSSWjoqEwGAlYsBOJZwC8aYzab7VzL4N935bICGQey3LeC88C2xuSX2nzQ4CaeD7qb/61ix+94AD++lrZuMuIO8VeEXq4A/JqmM22oHSGZmrJfj0ndKHyk+o2xF/bazFnpA6VaOmKmd7jtzkf6pXBnMJYh7oN2NDHkq7ZIFHxZNw6qdXh0IrKJCJqSNhX0ANwelPOIT55blFi9urbf8wunVczijl+0oJn2M5KI5AmHYAxgEr4FoNRRxCcn1Erl64fhhAw/RP13QmLRmjDjrIebrlslALK/Fi+LLQMOvqFM/by4DFVFYnZvUnI1rfzgAAA) 40% 55%/cover}
+/* if the light cannot be drawn, a photograph of the room stands in: open or closed, as it is right now */
+.sun[data-plain]{background:var(--room) url(img/wide-open.webp) 40% 55%/cover}
+.sun[data-plain=closed]{background-image:url(img/wide-closed.webp)}
+[data-plain] .day{display:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s;cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
 /* a little shade behind the words */
 .sun::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,#1d0e0773,#1d0e0700 42%)}
 .top,.words,.day{z-index:1}
@@ -54,6 +59,10 @@ input:focus-visible::-moz-range-thumb{outline:3px solid var(--text);outline-offs
   .book{width:100%}
   .words .note{position:absolute;bottom:100%;margin:0 0 6px;min-height:0;padding:4px 10px;border-radius:4px;background:#170b06cc}.words .note:empty{display:none}
   .day{right:clamp(20px,5vw,56px);left:clamp(20px,5vw,56px);width:auto;bottom:16px}
+  .sun{background-image:url(data:image/webp;base64,UklGRigDAABXRUJQVlA4WAoAAAAgAAAAIwAATQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggOgEAADAKAJ0BKiQATgA+kTqWSCWjoiEzOO1QsBIJZQC/4/wlsg/Oa19EmweFPkdTPMMFyPFTTczjwqT+Wv+dyFsJWyYmBmHyOJoUdTD5DXVh8XiwJU94MOnqa7kPAAD+8NFHS/qTJvttnggz3sMiFa+BBUhMUm75xssTKWkwDskIbhkItWRGn3NT54tpG4Vs0NsqTuXZ02O/1Ao/tiXwNOy91+L0UDBKeBKmF+kbWF5dCPqTP9jr0OzOGw5RB9Idmizfy8mmtbJNcxL6msxEu9eoi7E4M+byNpBHqXnNo4jPVbkw4zr/7OBn7NLDkJQ3YDyPZgdZpd5GCptEOF4+FeYb0Rb19VxLDHjSVWgd/gayL2MHbkMmujsSd+y9YWN+eqLR4afabBnQxbgcX9d60zTv+x3R8R78/R2bIAAA);background-position:50% 60%}
+  .sun[data-plain]{background-image:url(img/tall-open.webp)}
+  .sun[data-plain=closed]{background-image:url(img/tall-closed.webp)}
+  [data-plain] .words{bottom:max(28px,env(safe-area-inset-bottom))}
 }
 @media (max-height:600px) and (max-aspect-ratio:4/5){.words{bottom:158px}h1{font-size:24px}.words p{margin:0 0 8px;font-size:16px}.book{min-height:48px}.day{bottom:4px}.track{height:36px}.top{padding-block:8px}}
 @media (max-height:560px) and (min-aspect-ratio:4/5){.top{padding-block:8px}h1{font-size:22px}.words{top:41%}.words p{margin:0 0 10px;font-size:16px}.book{min-height:46px;padding:0 24px}.day{bottom:4px}.track{height:32px}.day label{min-height:36px}.now{min-height:36px}}
