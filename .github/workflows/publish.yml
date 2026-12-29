@@ -1,0 +1,49 @@
+# Builds and publishes both sites. A push to main goes live; any other branch gets its own preview address.
+# It runs in my private copy of this repo, which also has a "pictures" branch with my photos and certificates. In the public repo it does nothing.
+name: Publish
+on:
+  push:
+    branches-ignore: [pictures]
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+jobs:
+  publish:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: portfolio
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the pictures
+        uses: actions/checkout@v4
+        with:
+          ref: pictures
+          path: pictures
+      - run: cp -r ../pictures/web ../pictures/web-room public/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portfolio/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Build both sites
+        run: |
+          npm run build:portfolio 2>&1 | tee build.log
+          npm run build:room 2>&1 | tee -a build.log
+      - name: Stop if a picture is missing
+        run: |
+          if grep -q "grey pictures" build.log; then echo "::error::Some pictures are not in the repo, so grey ones would go live."; exit 1; fi
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          npx --yes wrangler@4.177.0 pages deploy dist-portfolio --project-name=fhdbssam --branch="$BRANCH"
+          npx --yes wrangler@4.177.0 pages deploy dist-room --project-name=fhdbssam-room --branch="$BRANCH"

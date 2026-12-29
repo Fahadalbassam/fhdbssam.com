@@ -12,7 +12,7 @@ export const TOOLKIT = ['Toolkit', null, [
   ], also: ['Animate UI'] },
   { title: 'Databases', tag: 'Where the data lives', tools: [['MongoDB', 'mongodb', [jnbk, parts]], ['PostgreSQL', 'postgresql', [selah]], ['MySQL', 'mysql'], ['SQLite', 'sqlite', [bot, planner, regi]]], also: ['MongoDB Atlas'] },
   { title: 'Infrastructure', tag: 'Hosting and networking', tools: [
-    ['Docker', 'docker', [jnbk, selah, bot]], ['Linux', 'linux', [jnbk, bot]], ['Ubuntu', 'ubuntu'], ['Nginx', 'nginx'], ['Caddy', 'caddy'], ['Cloudflare', 'cloudflare', [jnbk]], ['GitHub Actions', 'githubactions', [selah]], ['GitLab CI/CD', 'gitlab'],
+    ['Docker', 'docker', [jnbk, selah, bot]], ['Linux', 'linux', [jnbk, bot]], ['Ubuntu', 'ubuntu'], ['Nginx', 'nginx', [jnbk]], ['Caddy', 'caddy'], ['Cloudflare', 'cloudflare', [jnbk]], ['GitHub Actions', 'githubactions', [selah]], ['GitLab CI/CD', 'gitlab', [jnbk]],
   ], also: ['Docker Compose', 'DNS', 'S3-compatible storage'] },
   { title: 'Code and testing', tag: 'Editors, checks and services', tools: [
     ['Git', 'git'], ['GitHub', 'github'], ['GitLab', 'gitlab'], ['VS Code', 'vscode'], ['Postman', 'postman'], ['Jupyter', 'jupyter', [career]], ['Playwright', 'playwright', [selah, career]], ['ESLint', 'eslint', [career, parts]], ['Swagger', 'swagger'], ['Resend', 'resend', [jnbk]],

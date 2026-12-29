@@ -5,7 +5,7 @@ export default {
   en: {
     title: 'Suhail', tag: 'An AI investigator for stuck shipments',
     lead: 'When a parcel stops moving, someone has to find out why. Suhail looks into it before the customer complains, and suggests a safe next step.',
-    facts: [['Where', 'agentX 2026, finalist in the Logistics & Ports track'], ['My part', 'Infrastructure, synthetic data, testing, UI/UX and the logo'], ['Data', 'All made up for the hackathon']],
+    facts: [['Where', 'agentX 2026, finalist in the Logistics & Ports track'], ['My part', 'Infrastructure, synthetic data, testing, UI/UX and the logo'], ['Data', 'Made up, but modelled on real failure cases and the TGA’s Q2 figures for failed and lost shipments']],
     picture: [s('hero-case-workspace'), 'One case: the steps on top, the route and the linked records below'],
     sections: [
       { title: 'The problem', text: 'Is the parcel lost, late, or just not recorded? To answer, someone opens several systems and pieces together scans, handovers and vehicle locations by hand. And the clues can fool you.', points: ['A missing scan does not mean the parcel is lost.', 'A driver being assigned a parcel does not mean they have it.', 'A van’s location shows where the van is, not the parcel.'], nums: [['Under 1 min', 'instead of up to 5 working days'], ['~46 sec', 'for one agent to finish a case'], ['4 agents', 'investigate in parallel']] },
@@ -19,7 +19,7 @@ export default {
   ar: {
     title: 'سهيل', tag: 'محقق ذكي للشحنات المتعثرة',
     lead: 'عندما تتوقف شحنة، يجب أن يعرف أحد السبب. يبحث سهيل فيه قبل أن يشتكي العميل، ويقترح خطوة تالية آمنة.',
-    facts: [['أين', 'agentX 2026، متأهل للنهائي في مسار الخدمات اللوجستية والموانئ'], ['دوري', 'البنية التحتية والبيانات الاصطناعية والاختبار وتصميم الواجهات والشعار'], ['البيانات', 'كلها غير حقيقية، أُعدّت للهاكاثون']],
+    facts: [['أين', 'agentX 2026، متأهل للنهائي في مسار الخدمات اللوجستية والموانئ'], ['دوري', 'البنية التحتية والبيانات الاصطناعية والاختبار وتصميم الواجهات والشعار'], ['البيانات', 'غير حقيقية، لكنها مبنية على حالات تعثر واقعية وأرقام هيئة النقل للشحنات المتعثرة والمفقودة في الربع الثاني']],
     picture: [s('hero-case-workspace'), 'حالة واحدة: الخطوات في الأعلى، والمسار والسجلات المرتبطة في الأسفل'],
     sections: [
       { title: 'المشكلة', text: 'هل الشحنة مفقودة، أم متأخرة، أم لم تُسجل فقط؟ للإجابة يفتح الموظف عدة أنظمة ويجمع عمليات المسح والتسليم ومواقع المركبات يدويًا. وقد تخدعك الأدلة.', points: ['غياب المسح لا يعني أن الشحنة مفقودة.', 'إسناد الشحنة إلى سائق لا يعني أنها معه.', 'موقع المركبة يدل على المركبة، لا على الشحنة.'], nums: [['أقل من دقيقة', 'بدلًا من 5 أيام عمل كحد أقصى'], ['46 ثانية تقريبًا', 'لينهي وكيل واحد حالة'], ['4 وكلاء', 'يحققون في وقت واحد']] },

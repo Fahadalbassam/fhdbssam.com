@@ -1,7 +1,7 @@
 import { gh } from './shared.js'
 const shot = name => `/art/files/${name}.jpg`
 export default {
-  id: 'this-portfolio', links: [['GitHub', gh('Fhdbssam')]],
+  id: 'this-portfolio', links: [['GitHub', gh('fhdbssam.com')]],
   en: {
     title: 'This portfolio', tag: 'The site you are on, and my room',
     lead: 'Two sites in Arabic and English: this one, and the room I grew up in, rebuilt in 3D.',

@@ -67,7 +67,7 @@ npm run dev
 
 Then open `localhost:5188` for the room, or `localhost:5188/portfolio.html` for the portfolio.
 
-My photos, certificates and screenshots aren't in this repo, so plain grey pictures stand in for them.
+My photos, certificates and screenshots aren't in this repo, so plain grey pictures stand in for them. They live in a private repo, which is also where both sites are published from.
 
 `npm run build:portfolio` and `npm run build:room` build each site on its own. The portfolio one also prints my CV to PDF, so it needs Chrome or Edge.
 

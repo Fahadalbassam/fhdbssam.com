@@ -5,7 +5,7 @@ export default {
   en: {
     title: 'Stockbot', tag: 'A market research system in my homelab',
     lead: 'It collects market news and prices all day, tests trading ideas on them, and tells me honestly when an idea does not work. It runs on a server in my home, with simulated money only.',
-    facts: [['Role', 'Personal project, designed and built by me'], ['Started', 'December 2026'], ['Runs on', 'My own server at home'], ['Money', 'Simulated only']],
+    facts: [['Role', 'Personal project, designed and built by me'], ['Runs on', 'My own server at home'], ['Money', 'Simulated only']],
     picture: [s('dashboard'), 'The dashboard: jobs, services and the health of the server'],
     sections: [
       { title: 'How it fits together', text: 'More than 40 jobs run on a schedule. They collect data, score it, decide and report to me on Telegram. A private dashboard shows what ran and what failed.', pics: [[s('how-it-fits'), 'From collecting data to acting on it']] },
@@ -36,7 +36,7 @@ export default {
   ar: {
     title: 'Stockbot', tag: 'نظام لأبحاث السوق على خادمي المنزلي',
     lead: 'يجمع أخبار السوق وأسعاره طوال اليوم، ويختبر أفكار التداول عليها، ويخبرني بصراحة عندما لا تنجح الفكرة. يعمل على خادم في بيتي، وبأموال افتراضية فقط.',
-    facts: [['الدور', 'مشروع شخصي، صممته وبنيته بنفسي'], ['البداية', 'ديسمبر 2026'], ['يعمل على', 'خادمي الخاص في البيت'], ['الأموال', 'افتراضية فقط']],
+    facts: [['الدور', 'مشروع شخصي، صممته وبنيته بنفسي'], ['يعمل على', 'خادمي الخاص في البيت'], ['الأموال', 'افتراضية فقط']],
     picture: [s('dashboard'), 'لوحة المتابعة: المهام والخدمات وحالة الخادم'],
     sections: [
       { title: 'كيف يعمل', text: 'أكثر من 40 مهمة تعمل وفق جدول. تجمع البيانات وتقيّمها وتقرر، ثم ترسل لي على Telegram. وتعرض لوحة خاصة ما عمل وما تعطّل.', pics: [[s('how-it-fits'), 'من جمع البيانات إلى التصرف بناءً عليها']] },

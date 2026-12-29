@@ -2,45 +2,45 @@
 export const CV = {
   en: {
     name: 'Fahad Al-Bassam', place: 'Dammam, Saudi Arabia',
-    summary: 'Final-year Computer Science student with an interest in finance. Strong at using AI tools to build faster, integrating APIs and services, and working well in teams. Freelancing and competing alongside university; seeking an internship or co-op of 8 weeks or more.',
+    summary: 'Computer Science senior who builds and runs backend systems: APIs, databases, access control and the servers they run on. Seeking a Summer 2027 co-op of 8 weeks or more in cloud, infrastructure, backend or technology consulting, including data management, in the Eastern Province or Riyadh.',
     sections: [
-      { title: 'Education', items: [{ title: 'Imam Abdulrahman Bin Faisal University', note: 'B.S. Computer Science, expected June 2027' }] },
-      { title: 'Hackathons and competitions', items: [
-        { title: 'FARQ Hackathon 2026, finalist, 7th of 170 teams', note: 'Team MegaByters, October 2026. UI/UX and user experience', points: ['Turned a manual scheduling process of about 2 weeks into under 5 minutes, with fewer conflicts and shorter gaps between classes.'] },
-        { title: 'agentX 2026 AI Hackathon, finalist', note: 'Logistics & Ports track, October 2026. Infrastructure, synthetic data, testing, UI/UX and logo', points: ['A hybrid model flags faulty, lost or late shipments for AI agents to investigate. Recommendations go to human review or are resolved automatically under company regulations.', 'Resolved more than 500 cases in minutes with parallel agents, tested on real TGA Q2 shipment figures.'] },
-      ] },
+      { title: 'Education', items: [{ title: 'Imam Abdulrahman Bin Faisal University', note: 'B.S. Computer Science (ABET-accredited), expected June 2027', points: ['Relevant courses: Operating Systems, Communications and Networks, Database Concepts and Design, Computer Data Security and Privacy, Fundamentals of Cybersecurity, Software Engineering, Algorithm Analysis and Design.'] }] },
       { title: 'Projects', items: [
-        { title: 'Selah, graduation project', by: 'Sponsored by a consulting company', note: 'Next.js, PostgreSQL, FastAPI, Docker', points: ['An Arabic-first platform where the company and its clients follow each recommendation: owner, deadline, evidence, review and sign-off.', 'Each role has its own workspace, and permissions are checked in the app and again in the database.', 'An AI assistant on a local model answers in Arabic and English and links to its sources.', 'My part: much of the infrastructure, the UI/UX, each user’s workflow and data security.'] },
-        { title: 'JNBK.sa, full-stack developer', note: 'Next.js, MongoDB, Auth0, Socket.IO, Cloudflare', points: ['Integrated payment and shipping APIs from their documentation, then rebuilt the platform.', 'Built email workflows and one-time code verification, following practices based on the OWASP Top 10.'] },
-        { title: 'CareerFinder.ai, university AI course', note: 'FastAPI, Next.js, machine learning', points: ['Ranks internships with a weighted score, on a dataset we built of Saudi companies, job descriptions and fields. We also trained a gradient boosting model to compare.'] },
+        { title: 'Selah, industry-sponsored capstone project', note: 'Next.js, PostgreSQL, FastAPI, Docker', points: ['A platform where a consulting firm and its clients follow each recommendation from owner to sign-off. Worked on infrastructure, interface, access rules, data-leak protection and the AI assistant.', 'Row-level security in PostgreSQL, checked again in the app, with two-factor sign-in and an audit log.', 'Retrieval (RAG) filtered by each user’s permissions, with sources cited. 38 of 39 test answers correct.'] },
+        { title: 'Stockbot, market research and paper trading on my own Linux server', note: 'Python, SQLite, Docker, Ollama, LightGBM', points: ['40+ scheduled jobs collect prices and news (267,000 items), score them and report to Telegram.', 'A local Qwen model on a 4 GB GPU scores headlines, and hosted models decide within limits set in code.'] },
+        { title: 'JNBK.sa, cloud-hosted marketplace', note: 'Next.js, MongoDB, Auth0, Socket.IO, Cloudflare', points: ['Auth0 sign-in with phone verification, role-based access, CSRF protection, rate limiting, encrypted fields and audit events, following OWASP guidance.', 'Production-grade delivery: GitLab CI/CD runs lint, type checks, tests and security checks, then deploys with Docker Compose to a cloud VM behind Cloudflare and Nginx.'] },
+      ] },
+      { title: 'Hackathons and competitions', items: [
+        { title: 'agentX 2026 AI Hackathon, finalist', note: 'Logistics & Ports track. Infrastructure, synthetic data, testing and UI/UX', points: ['Parallel AI agents investigate failed, lost or late shipments over a Neo4j graph, with human review.', '500+ cases in minutes, on synthetic shipments modelled on TGA Q2 figures for failed and lost shipments.'] },
+        { title: 'FARQ Hackathon 2026, finalist', note: 'UI/UX for a tool that builds university timetables in under 5 minutes instead of about 2 weeks by hand' },
       ] },
       { short: true, title: 'Technical skills', items: [
-        { title: 'Languages', note: 'TypeScript, JavaScript, Python, Java, SQL, HTML/CSS' }, { title: 'Frameworks and libraries', note: 'Next.js, React, Node.js, Socket.IO, FastAPI' }, { title: 'Databases', note: 'PostgreSQL, MongoDB' },
-        { title: 'Tools and platforms', note: 'Docker, Nginx, Linux, GitHub, GitLab, Cloudflare, Cursor, Codex, Claude, VS Code' }, { title: 'Testing', note: 'Playwright, ESLint, TypeScript type-checking' }, { title: 'Concepts', note: 'REST APIs, authentication, schema design, web security fundamentals' },
+        { title: 'Languages', note: 'TypeScript, JavaScript, Python, Java, SQL, HTML/CSS' }, { title: 'Frameworks and libraries', note: 'Next.js, React, Node.js, Socket.IO, FastAPI' }, { title: 'Databases', note: 'PostgreSQL, MongoDB, SQLite, Neo4j' },
+        { title: 'Infrastructure', note: 'Linux, Docker, Nginx, Cloudflare, GitLab CI/CD, GitHub Actions' }, { title: 'AI', note: 'AI agents, retrieval (RAG), Ollama, LightGBM, Claude, Codex, Cursor' }, { title: 'Security and testing', note: 'Row-level security, OWASP Top 10, authentication, Vitest, Playwright' },
       ] },
-      { title: 'Activities', items: [{ points: ['Led university course projects as team leader, organizing tasks and responsibilities.', 'Created study guides and explained technical concepts to classmates.'] }] },
+      { title: 'Activities', items: [{ points: ['Led university course project teams, and wrote study guides for classmates.'] }] },
       { short: true, title: 'Languages and certifications', items: [{ title: 'Languages', note: 'Arabic (native), English (professional working proficiency)' }, { title: 'Certifications', note: 'PCEP, Python Institute. Scrum Foundation, Certiprof. IELTS, C1' }] },
     ],
   },
   ar: {
     name: 'فهد البسام', place: 'الدمام، المملكة العربية السعودية',
-    summary: 'طالب علوم حاسب في السنة الأخيرة، مهتم بالمجال المالي. أجيد استخدام أدوات الذكاء الاصطناعي لتسريع البناء، وربط الواجهات البرمجية والخدمات، والعمل ضمن فريق. أعمل لحسابي الخاص وأشارك في المنافسات إلى جانب الجامعة، وأبحث عن تدريب صيفي أو تعاوني لمدة 8 أسابيع أو أكثر.',
+    summary: 'طالب علوم حاسب في السنة الأخيرة، أبني الأنظمة الخلفية وأشغّلها: الواجهات البرمجية وقواعد البيانات والصلاحيات والخوادم التي تعمل عليها. أبحث عن تدريب تعاوني في صيف 2027 لمدة 8 أسابيع أو أكثر في الحوسبة السحابية أو البنية التحتية أو الأنظمة الخلفية أو الاستشارات التقنية، ومنها إدارة البيانات، في المنطقة الشرقية أو الرياض.',
     sections: [
-      { title: 'التعليم', items: [{ title: 'جامعة الإمام عبدالرحمن بن فيصل', note: 'بكالوريوس علوم الحاسب، التخرج المتوقع يونيو 2027' }] },
-      { title: 'الهاكاثونات والمنافسات', items: [
-        { title: 'هاكاثون فرق 2026، متأهل للنهائي، المركز 7 من 170 فريقًا', note: 'فريق MegaByters، أكتوبر 2026. تصميم الواجهة وتجربة المستخدم', points: ['حوّلنا عملية جدولة يدوية تستغرق أسبوعين تقريبًا إلى أقل من 5 دقائق، بتعارضات أقل وفراغات أقصر بين المحاضرات.'] },
-        { title: 'هاكاثون agentX 2026 للذكاء الاصطناعي، متأهل للنهائي', note: 'مسار الخدمات اللوجستية والموانئ، أكتوبر 2026. البنية التحتية والبيانات الاصطناعية والاختبار وتصميم الواجهة والشعار', points: ['نموذج هجين يرصد الشحنات التالفة أو المفقودة أو المتأخرة ليحقق فيها وكلاء ذكاء اصطناعي، ثم تذهب التوصيات إلى مراجعة بشرية أو تُعالج تلقائيًا وفق أنظمة الشركة.', 'معالجة أكثر من 500 حالة خلال دقائق بوكلاء يعملون بالتوازي، والاختبار على أرقام هيئة النقل للربع الثاني.'] },
-      ] },
+      { title: 'التعليم', items: [{ title: 'جامعة الإمام عبدالرحمن بن فيصل', note: 'بكالوريوس علوم الحاسب (برنامج معتمد من ABET)، التخرج المتوقع يونيو 2027', points: ['من المقررات: نظم التشغيل، والشبكات، وقواعد البيانات، وأمن البيانات، والأمن السيبراني، وهندسة البرمجيات، والخوارزميات.'] }] },
       { title: 'المشاريع', items: [
-        { title: 'صلة، مشروع التخرج', by: 'برعاية شركة استشارات', note: 'Next.js وPostgreSQL وFastAPI وDocker', points: ['منصة عربية أولًا، تتابع فيها الشركة وعملاؤها كل توصية: المسؤول والموعد والإثبات والمراجعة والاعتماد.', 'لكل دور مساحة عمل خاصة، وتُفحص الصلاحيات في التطبيق ثم في قاعدة البيانات.', 'مساعد ذكاء اصطناعي بنموذج محلي، يجيب بالعربية والإنجليزية ويربط إجاباته بمصادرها.', 'دوري: جزء كبير من البنية التحتية، وتصميم الواجهة، وسير عمل كل مستخدم، وأمان البيانات.'] },
-        { title: 'JNBK.sa، مطور Full-Stack', note: 'Next.js وMongoDB وAuth0 وSocket.IO وCloudflare', points: ['ربط بوابة الدفع وواجهات الشحن اعتمادًا على وثائقها، ثم إعادة بناء المنصة.', 'بناء رسائل البريد والتحقق برمز لمرة واحدة، وفق ممارسات مبنية على OWASP Top 10.'] },
-        { title: 'CareerFinder.ai، مقرر الذكاء الاصطناعي', note: 'FastAPI وNext.js وتعلم الآلة', points: ['ترتيب فرص التدريب بدرجة موزونة، على بيانات جمعناها عن الشركات السعودية والوظائف والتخصصات، مع تدريب نموذج Gradient Boosting للمقارنة.'] },
+        { title: 'صلة، مشروع تخرج برعاية شركة استشارات', note: 'Next.js وPostgreSQL وFastAPI وDocker', points: ['منصة تتابع فيها شركة الاستشارات وعملاؤها كل توصية من المسؤول حتى الاعتماد. عملت على البنية التحتية والواجهات وقواعد الصلاحيات ومنع تسرب البيانات والمساعد الذكي.', 'صلاحيات على مستوى الصفوف في PostgreSQL تُفحص أيضًا في التطبيق، مع تحقق بخطوتين وسجل تدقيق.', 'استرجاع (RAG) بحسب صلاحيات كل مستخدم مع ذكر المصادر، و38 إجابة صحيحة من 39 في الاختبار.'] },
+        { title: 'Stockbot، أبحاث السوق وتداول افتراضي على خادم Linux خاص بي', note: 'Python وSQLite وDocker وOllama وLightGBM', points: ['أكثر من 40 مهمة مجدولة تجمع الأسعار والأخبار (267,000 خبر) وتقيّمها وترسل التقارير على Telegram.', 'نموذج Qwen محلي على بطاقة رسوميات بذاكرة 4 جيجابايت يقيّم العناوين، ونماذج مستضافة تقرر ضمن حدود في الكود.'] },
+        { title: 'JNBK.sa، سوق إلكتروني مستضاف على السحابة', note: 'Next.js وMongoDB وAuth0 وSocket.IO وCloudflare', points: ['دخول عبر Auth0 مع التحقق من الجوال، وصلاحيات بحسب الدور، وحماية من CSRF، وحقول مشفّرة، وسجل للأحداث، وفق OWASP.', 'نشر بمستوى احترافي: يشغّل GitLab CI/CD فحص الكود والأنواع والاختبارات وفحوص الأمان، ثم ينشر عبر Docker Compose على خادم سحابي خلف Cloudflare وNginx.'] },
+      ] },
+      { title: 'الهاكاثونات والمنافسات', items: [
+        { title: 'هاكاثون agentX 2026 للذكاء الاصطناعي، متأهل للنهائي', note: 'مسار الخدمات اللوجستية والموانئ. البنية التحتية والبيانات الاصطناعية والاختبار وتصميم الواجهة', points: ['وكلاء ذكاء اصطناعي يحققون بالتوازي في الشحنات المتعثرة أو المفقودة عبر قاعدة Neo4j، مع مراجعة بشرية.', 'أكثر من 500 حالة خلال دقائق، على شحنات اصطناعية مبنية على أرقام هيئة النقل للربع الثاني.'] },
+        { title: 'هاكاثون فرق 2026، متأهل للنهائي', note: 'تصميم الواجهة لأداة تبني الجداول الجامعية في أقل من 5 دقائق بدلًا من أسبوعين تقريبًا من العمل اليدوي' },
       ] },
       { short: true, title: 'المهارات التقنية', items: [
-        { title: 'اللغات', note: 'TypeScript وJavaScript وPython وJava وSQL وHTML/CSS' }, { title: 'الأطر والمكتبات', note: 'Next.js وReact وNode.js وSocket.IO وFastAPI' }, { title: 'قواعد البيانات', note: 'PostgreSQL وMongoDB' },
-        { title: 'الأدوات والمنصات', note: 'Docker وNginx وLinux وGitHub وGitLab وCloudflare وVS Code وCursor وClaude' }, { title: 'الاختبار', note: 'Playwright وESLint وفحص الأنواع في TypeScript' }, { title: 'المفاهيم', note: 'واجهات REST، والمصادقة، وتصميم قواعد البيانات، وأساسيات أمن الويب' },
+        { title: 'اللغات', note: 'TypeScript وJavaScript وPython وJava وSQL وHTML/CSS' }, { title: 'الأطر والمكتبات', note: 'Next.js وReact وNode.js وSocket.IO وFastAPI' }, { title: 'قواعد البيانات', note: 'PostgreSQL وMongoDB وSQLite وNeo4j' },
+        { title: 'البنية التحتية', note: 'Linux وDocker وNginx وCloudflare وGitLab CI/CD وGitHub Actions' }, { title: 'الذكاء الاصطناعي', note: 'وكلاء الذكاء الاصطناعي، والاسترجاع (RAG)، وOllama وLightGBM وClaude وCodex وCursor' }, { title: 'الأمان والاختبار', note: 'صلاحيات على مستوى الصفوف، وOWASP Top 10، والمصادقة، وVitest وPlaywright' },
       ] },
-      { title: 'الأنشطة', items: [{ points: ['قيادة فرق في مشاريع المقررات الجامعية وتنظيم المهام والمسؤوليات.', 'إعداد ملخصات دراسية وشرح المفاهيم التقنية للزملاء.'] }] },
+      { title: 'الأنشطة', items: [{ points: ['قيادة فرق في مشاريع المقررات الجامعية، وإعداد ملخصات دراسية للزملاء.'] }] },
       { short: true, title: 'اللغات والشهادات', items: [{ title: 'اللغات', note: 'العربية (اللغة الأم)، الإنجليزية (إجادة مهنية)' }, { title: 'الشهادات', note: 'PCEP من Python Institute، وأساسيات سكرم من Certiprof، وآيلتس بمستوى C1' }] },
     ],
   },

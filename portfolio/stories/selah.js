@@ -5,7 +5,7 @@ export default {
   en: {
     title: 'Selah', tag: 'Following consulting advice through to real change',
     lead: 'A platform in Arabic and English that connects a consulting firm with its clients after the report is delivered, so every recommendation gets an owner, a deadline, evidence and a human review.',
-    facts: [['My part', 'UI/UX, the workflow for each role, much of the infrastructure, and data security'], ['Team', 'Six students'], ['Context', 'Computer Science graduation project, with a Saudi consulting firm as partner'], ['Platform', 'Web app for desktop and tablet'], ['Timeline', 'October 2026 to May 2027']],
+    facts: [['Worked on', 'UI/UX, the workflow for each role, infrastructure, access rules and data security'], ['Context', 'Industry-sponsored capstone project, with a Saudi consulting firm'], ['Platform', 'Web app for desktop and tablet'], ['Timeline', 'October 2026 to May 2027']],
     picture: [s('consultant-home-light'), 'The consultant’s home page: decisions waiting, work to review and late actions'],
     sections: [
       { title: 'Good advice often stops at the report', text: 'Consulting firms deliver plans, policies and recommendations. After that, the work lives in emails, spreadsheets and meetings. The firm cannot easily see what the client has done, and the client’s staff are not always sure what is theirs to do. Selah is the link between the two. It never does the consulting itself.', nums: [['5', 'roles across firm and client'], ['2', 'languages, Arabic first'], ['2', 'permission layers, app and database'], ['0', 'client data sent to outside AI by default']] },
@@ -25,7 +25,7 @@ export default {
   ar: {
     title: 'صِلة', tag: 'متابعة التوصيات الاستشارية حتى تتحقق',
     lead: 'منصة بالعربية والإنجليزية تصل شركة الاستشارات بعملائها بعد تسليم التقرير، ليكون لكل توصية مسؤول وموعد وأدلة ومراجعة بشرية.',
-    facts: [['دوري', 'تصميم الواجهات وتجربة الاستخدام، وسير العمل لكل دور، وجزء كبير من البنية التحتية، وأمن البيانات'], ['الفريق', 'ستة طلاب'], ['السياق', 'مشروع تخرج في علوم الحاسب، بالشراكة مع شركة استشارات سعودية'], ['المنصة', 'تطبيق ويب للكمبيوتر والجهاز اللوحي'], ['المدة', 'من أكتوبر 2026 إلى مايو 2027']],
+    facts: [['عملت على', 'تصميم الواجهات وتجربة الاستخدام، وسير العمل لكل دور، والبنية التحتية، وقواعد الصلاحيات، وأمن البيانات'], ['السياق', 'مشروع تخرج برعاية شركة استشارات سعودية'], ['المنصة', 'تطبيق ويب للكمبيوتر والجهاز اللوحي'], ['المدة', 'من أكتوبر 2026 إلى مايو 2027']],
     picture: [s('consultant-home-light'), 'الصفحة الرئيسية للمستشار: قرارات تنتظره وأعمال للمراجعة وإجراءات متأخرة'],
     sections: [
       { title: 'النصيحة الجيدة تتوقف غالبًا عند التقرير', text: 'تسلّم شركات الاستشارات خططًا وسياسات وتوصيات. بعدها يتوزع العمل بين البريد والجداول والاجتماعات. لا ترى الشركة بسهولة ما نفّذه العميل، ولا يعرف موظفو العميل دائمًا ما المطلوب منهم. صِلة هي الرابط بين الطرفين، ولا تقدّم الاستشارة بنفسها.', nums: [['5', 'أدوار بين الشركة والعميل'], ['2', 'لغتان، والعربية أولًا'], ['2', 'طبقتان للصلاحيات: التطبيق وقاعدة البيانات'], ['0', 'بيانات عملاء تُرسل إلى ذكاء اصطناعي خارجي افتراضيًا']] },

@@ -10,7 +10,8 @@
     "build:portfolio": "node pictures.js && node print-cv.js && vite build --config vite.portfolio.js && vite build --config vite.worker.js",
     "build:room": "node pictures.js && vite build --config vite.room.js",
     "preview": "vite preview --port 5189 --strictPort",
-    "build:cv": "node print-cv.js"
+    "build:cv": "node print-cv.js",
+    "publish": "node publish.js"
   },
   "dependencies": {
     "@fontsource-variable/readex-pro": "^5.3.1",
