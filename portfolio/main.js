@@ -760,7 +760,7 @@ function showHomelab() {
   showCard(html`
     <button class="close" aria-label="${t('Close')}">&times;</button>
     <h2>${t('Homelab')}</h2><p>${t('My own servers at home. They do two jobs.')}</p>
-    <section><h3>Stockbot</h3><p>${t('My investment tracker. It follows market news and prices all day, tests trading ideas with simulated money, and compares them with the market.')}</p></section>
+    <section><h3>Stockbot</h3><p>${t('My investment tracker. It follows market news and prices all day, tests trading ideas with simulated money, and compares them with the market.')}</p><p>${t('It also saves encrypted backups to my Google Drive. The backup is only for me, can open only the files it creates, and doesn’t collect, share or sell anyone’s data.')}</p></section>
     <section><h3>${t('Local AI models')}</h3><p>${t('I run some models here on my own hardware, and train some of them on daily tasks.')}</p></section>`, () => move('room'), html`<div class="foot">${pageLink('projects/stockbot', 'See Stockbot')}</div>`)
 }
 function showCard(content, close, foot = '') {
