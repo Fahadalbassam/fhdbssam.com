@@ -1,8 +1,8 @@
 // The only code that runs on the server: it takes a website brief, checks it, adds it to my private invoice page, and emails it to me with a copy to the visitor.
 // Every other address is a plain file.
 import { PORTFOLIO, EMAIL, INVOICES } from '../addresses.js'
-import { WEBSITES, QUOTE, PAGES, ADDONS, empty, pageCount, total } from '../estimate/rules.js'
-import { LANGUAGES, SAMPLES, wording } from '../estimate/brief.js'
+import { KINDS, LANGUAGES, TIMES, LONGEST, empty, isDate, nameOf } from '../estimate/rules.js'
+import { SAMPLES, wording } from '../estimate/brief.js'
 import { letter } from './email.js'
 import { request as forInvoices } from './request.js'
 
@@ -10,19 +10,17 @@ const SITE = new URL(PORTFOLIO).hostname, SENDER = `hello@${SITE}`, LARGEST = 20
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } })
 const LINK = /:\/\/|www\.|[\w-]\.[a-z]{2,}/i
 
-// Only known choices and short text get through. Prices are never taken from the browser: they are added up again here.
+// Only known choices and short text get through.
 export function read(body) {
-  const word = (v, most) => typeof v === 'string' && v.length <= most ? v.trim() : null
-  const some = (v, from) => Array.isArray(v) && v.length <= from.length && new Set(v).size === v.length && v.every(id => from.some(o => o.id === id)) ? v : null
-  const s = { ...empty, site: body?.site, language: body?.language, pages: some(body?.pages, PAGES), add: some(body?.add, ADDONS), who: word(body?.who, 80), email: word(body?.email, 254), name: word(body?.name, 80), note: word(body?.note, 600) }
-  const w = WEBSITES.find(w => w.id === s.site)
-  if (Object.values(s).includes(null) || !(w || s.site === QUOTE.id) || !LANGUAGES.some(([id]) => id === s.language)) return { error: 'brief' }
-  if (!w) { s.pages = []; s.add = [] } // left over from a website picked earlier
-  else if (pageCount(s) > w.most) return { error: 'brief' }
+  const word = k => { const v = body?.[k] ?? ''; return typeof v === 'string' && v.length <= LONGEST[k] ? v.trim() : null }
+  const one = (k, list) => { const v = body?.[k] ?? ''; return v === '' || list.some(([id]) => id === v) ? v : null }
+  const some = (k, list) => { const v = body?.[k] ?? []; return Array.isArray(v) && v.length <= list.length && v.every(x => list.some(([id]) => id === x)) ? v : null }
+  const s = { ...empty, kind: one('kind', KINDS), language: some('language', LANGUAGES), other: word('other'), time: one('time', TIMES), who: word('who'), email: word('email'), name: word('name'), budget: word('budget'), note: word('note') }
+  if (s.time === 'date') s.date = body.date === '' || isDate(body.date) ? body.date : null
+  if (Object.values(s).includes(null) || /[\r\n]/.test(s.name + s.budget + s.other)) return { error: 'brief' }
+  if (!s.note) return { error: 'note' }
   if (!s.who || /[\r\n<>"]/.test(s.who) || LINK.test(s.who)) return { error: 'who' }
   if (!/^[^\s@<>",;:()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(s.email)) return { error: 'email' }
-  if (/[\r\n]/.test(s.name)) return { error: 'brief' }
-  if (!w && !s.note) return { error: 'note' }
   return { s, lang: body.lang === 'ar' ? 'ar' : 'en', from: Object.hasOwn(SAMPLES, body.from ?? '') ? body.from : '' }
 }
 
@@ -36,10 +34,10 @@ async function human(token, ip, secret) {
 
 // saved is the request's id on the invoice page, or nothing if it could not be saved there. Then my email says so, and nothing is lost quietly.
 export function emails({ s, lang, from }, saved) {
-  const { t, comma, money, message } = wording(lang), quote = s.site === QUOTE.id, about = `${s.who}${comma}${quote ? t('quote request') : money(total(s))}`
-  // a stranger's address can be typed into the form, so links in free text are never passed on to it
-  const clean = v => LINK.test(v) ? '' : v, theirs = { ...s, name: clean(s.name), note: clean(s.note) }
-  const hello = `${t('Hi')} ${s.who}${lang === 'ar' ? '،' : ','}`, thanks = t('Thanks for your brief. I usually reply within a day.'), next = t('I’ll confirm the scope, timeline, and final quote after reviewing your brief.'), add = t('To add anything, just reply to this email.'), stray = t('If you did not send this brief, you can ignore this email.')
+  const { t, comma, message } = wording(lang), about = [s.who, t(nameOf(KINDS, s.kind)), s.budget].filter(Boolean).join(comma)
+  // a stranger's address can be typed into the form, so links in free text are taken out of the copy it gets
+  const clean = v => v.replace(/\S+/g, w => LINK.test(w) ? '[…]' : w), theirs = { ...s, name: clean(s.name), budget: clean(s.budget), other: clean(s.other), note: clean(s.note) }
+  const hello = `${t('Hi')} ${s.who}${lang === 'ar' ? '،' : ','}`, thanks = t('Thanks for your brief. I usually reply within a day.'), next = t('I will look at it myself and email you a price. You pay nothing until you agree.'), add = t('To add anything, just reply to this email.'), stray = t('If you did not send this brief, you can ignore this email.')
   return [
     { from: `Website brief <${SENDER}>`, to: [EMAIL], reply_to: s.email, subject: `${t('New website brief')}: ${about}`, text: [message(s, { from }), saved ? `${t('Open the request')}: ${INVOICES}/#request-${saved}` : t('This brief is not on your invoice page. Add it there yourself.')].join('\n\n'),
       html: letter({ s, lang, from, preview: about, title: `${t('New brief from')} ${s.who}`, intro: [t('Reply to this email to answer them directly.'), ...(saved ? [] : [t('This brief is not on your invoice page. Add it there yourself.')])], brief: t('The brief'), button: saved && [t('Open the request'), `${INVOICES}/#request-${saved}`] }) },

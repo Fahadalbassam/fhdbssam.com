@@ -37,7 +37,7 @@ const wake = (el, first) => { for (const i of el.querySelectorAll('img[data-src]
 const outside = (label, href) => html`<a class="out" href="${href}" target="_blank" rel="noopener noreferrer">${t(label)}</a>`
 const inside = (label, href) => html`<a class="see" href="${href}">${t(label)}</a>`
 const chat = (message, about, label = 'Message me on WhatsApp', cls = 'see') => html`<a class="${cls}" href="https://wa.me/${PHONE.replace(/\D/g, '')}?text=${encodeURIComponent(t(message).replace('{}', t(about)))}" target="_blank" rel="noopener">${t(label)}</a>` // opens a chat with me, with the message written but not sent
-const estimate = from => html`<a class="${from ? 'see' : 'out'}" href="${inThisLanguage('/estimate/')}${from ? '&from=' + from : ''}">${t('Get a website estimate')}</a>` // from: the sample it was opened from
+const estimate = from => html`<a class="${from ? 'see' : 'out'}" href="${inThisLanguage('/estimate/')}${from ? '&from=' + from : ''}">${t('Request a website')}</a>` // from: the sample it was opened from
 const letter = (label, about) => html`<a class="see" href="mailto:${EMAIL}?subject=${encodeURIComponent(t(about))}">${t(label)}</a>`
 // where to go from a file: the thing itself first, then its code, its story and what belongs with it
 const first = f => html`<div class="ways">${f.demo && outside(f.demoName ?? 'Open demo', (!rtl() && f.demoEn) || f.demo)}${f.link && outside(...f.link)}${f.ask && chat(f.chat, f.title, f.ask, 'out')}${f.estimate === true && estimate()}</div>`

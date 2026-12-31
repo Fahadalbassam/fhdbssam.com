@@ -1,7 +1,7 @@
 // The timeline: certificates, competitions, projects and additions to this site, newest first.
 // To add one, put a line at the top: the month, what happened, a few words about it, and the file it opens (or null).
 export const TIMELINE = [
-  ['2026-12', 'Website estimates', 'Pick what you need, see a price, and send me your brief', '/estimate/'],
+  ['2026-12', 'Website requests', 'Tell me what you need, your budget and your date', '/estimate/'],
   ['2026-12', 'Design Work', 'Website samples and interface designs', '#files/designs'],
   ['2026-12', 'Added MockHub to the projects', 'An unofficial mockup, live at mockhub.space', '#projects/mockhub'],
   ['2026-12', 'Added Selah to the projects', 'My graduation project, with a consulting company', '#projects/selah'],

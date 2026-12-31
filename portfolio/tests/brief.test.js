@@ -3,7 +3,7 @@ import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import worker, { emails, read } from '../server/worker.js'
 
-const good = { site: 'landing', language: 'ar', pages: ['contact'], add: ['calendar'], who: 'Sara', email: 'sara@example.com', name: 'Rose', note: 'Soon please', lang: 'en', from: 'first-line', token: 'x' }
+const good = { kind: 'store', language: ['ar', 'other'], other: 'French', note: 'A shop for my roses', budget: '2,000 riyals', time: 'date', date: '2027-02-01', who: 'Sara', email: 'sara@example.com', name: 'Rose', lang: 'en', from: 'first-line', token: 'x' }
 let kept
 const env = { INBOX: { add: async b => { kept.push(b); return 'abc123' } }, TURNSTILE_SECRET: 's', RESEND_API_KEY: 'k', ASSETS: { fetch: () => new Response('file') } }
 let calls, check, mail
@@ -15,18 +15,24 @@ test('a brief goes to me and a copy goes to the sender, in one call', async () =
   const r = await post({ ...good, total: 1 }); assert.equal(r.status, 200); assert.equal(calls.length, 2)
   const [mine, theirs] = JSON.parse(calls[1][1].body)
   assert.deepEqual([mine.to, mine.reply_to, theirs.to, theirs.reply_to], [['fhdbssam@gmail.com'], 'sara@example.com', ['sara@example.com'], 'fhdbssam@gmail.com'])
-  for (const m of [mine, theirs]) { assert.match(m.from, /<hello@fhdbssam\.com>$/); assert.match(m.text, /SAR 925/); assert.match(m.html, /SAR 925/) }
-  assert.match(theirs.text, /usually reply within a day/); assert.doesNotMatch(theirs.text, /Hi Fahad|after you review/)
+  for (const m of [mine, theirs]) { assert.match(m.from, /<hello@fhdbssam\.com>$/); for (const part of [m.text, m.html]) for (const said of [/A shop for my roses/, /2,000 riyals/, /1 February 2027/, /An online store/, /Arabic, French/]) assert.match(part, said) }
+  assert.match(theirs.text, /usually reply within a day/); assert.doesNotMatch(theirs.text, /Hi Fahad/)
 })
 test('both emails follow the language of the page', () => {
-  const [mine, theirs] = emails(read({ ...good, who: 'سارة', lang: 'ar' })); assert.equal(mine.subject, 'ملخص موقع جديد: سارة، 925 ريال'); assert.equal(emails(read({ ...good, who: 'سارة', lang: 'ar', site: 'quote' }))[0].subject, 'ملخص موقع جديد: سارة، طلب عرض سعر'); assert.equal(emails(read(good))[0].subject, 'New website brief: Sara, SAR 925'); assert.match(theirs.subject, /وصلني/); assert.match(theirs.text, /925 ريال/); assert.match(theirs.html, /dir="rtl"/)
+  const [mine, theirs] = emails(read({ ...good, who: 'سارة', lang: 'ar' })); assert.equal(mine.subject, 'ملخص موقع جديد: سارة، متجر إلكتروني، 2,000 riyals')
+  for (const m of [mine, theirs]) { assert.match(m.html, /dir="rtl"/); assert.match(m.text, /الموعد: 1 فبراير 2027/) }
+  assert.equal(theirs.subject, 'وصلني ملخص موقعك')
+})
+test('only what is needed has to be filled in', () => {
+  const { s, error } = read({ note: 'A page', who: 'Sara', email: 'sara@example.com' }); assert.equal(error, undefined)
+  assert.match(emails({ s, lang: 'en', from: '' })[0].text, /Budget: Not given/); assert.doesNotMatch(emails({ s, lang: 'en', from: '' })[0].text, /Needed|Language/)
 })
 test('text cannot become code, and links are not passed on to a stranger', () => {
-  const [mine, theirs] = emails(read({ ...good, name: '<b>x</b>', note: 'win at evil.com now' }))
-  assert.doesNotMatch(mine.html + theirs.html, /<b>x/); assert.match(mine.text, /evil\.com/); assert.doesNotMatch(theirs.text + theirs.html, /evil\.com/)
+  const [mine, theirs] = emails(read({ ...good, name: '<b>x</b>', budget: 'evil.com', note: 'like evil.com but red' }))
+  assert.doesNotMatch(mine.html + theirs.html, /<b>x/); assert.match(mine.text, /evil\.com/); assert.doesNotMatch(theirs.text + theirs.html, /evil\.com/); assert.match(theirs.text, /like \[…\] but red/)
 })
 test('wrong answers are refused before anything is asked of anyone', async () => {
-  for (const [bad, error] of [[{ who: '' }, 'who'], [{ who: 'a.com' }, 'who'], [{ who: 'x'.repeat(81) }, 'brief'], [{ email: 'no' }, 'email'], [{ email: 'a@b.co, c@d.co' }, 'email'], [{ email: 'a@b.co\nBcc: c@d.co' }, 'email'], [{ email: 5 }, 'brief'], [{ site: 'free' }, 'brief'], [{ language: 'fr' }, 'brief'], [{ pages: ['x'] }, 'brief'], [{ pages: ['faq', 'faq'] }, 'brief'], [{ pages: ['faq', 'team', 'about'] }, 'brief'], [{ add: 'form' }, 'brief'], [{ note: 'x'.repeat(601) }, 'brief'], [{ site: 'quote', pages: [], add: [], note: ' ' }, 'note']]) {
+  for (const [bad, error] of [[{ who: '' }, 'who'], [{ who: 'a.com' }, 'who'], [{ who: 'x'.repeat(81) }, 'brief'], [{ email: 'no' }, 'email'], [{ email: 'a@b.co, c@d.co' }, 'email'], [{ email: 'a@b.co\nBcc: c@d.co' }, 'email'], [{ email: 5 }, 'brief'], [{ kind: 'free' }, 'brief'], [{ language: 'ar' }, 'brief'], [{ language: ['fr'] }, 'brief'], [{ language: [['ar']] }, 'brief'], [{ other: 'x'.repeat(61) }, 'brief'], [{ other: '1\n2' }, 'brief'], [{ time: 'now' }, 'brief'], [{ date: '2027-02-31' }, 'brief'], [{ date: 'soon' }, 'brief'], [{ date: 5 }, 'brief'], [{ date: undefined }, 'brief'], [{ budget: 'x'.repeat(61) }, 'brief'], [{ budget: '1\n2' }, 'brief'], [{ note: 'x'.repeat(1501) }, 'brief'], [{ note: ' ' }, 'note']]) {
     const r = await post({ ...good, ...bad }); assert.equal(r.status, 400, JSON.stringify(bad)); assert.equal((await r.json()).error, error, JSON.stringify(bad))
   }
   for (const body of ['', 'null', '[]', '{', '7']) assert.equal((await post(body)).status, 400, body)
@@ -44,11 +50,11 @@ test('everything else is a file', async () => {
   assert.equal(await (await worker.fetch(new Request('https://fhdbssam.com/'), env)).text(), 'file')
   assert.equal((await worker.fetch(new Request('https://fhdbssam.com/api/brief'), env)).status, 405)
 })
-test('a quote request has no price', () => { const [mine] = emails(read({ ...good, site: 'quote' })); assert.match(mine.subject, /quote request/); assert.doesNotMatch(mine.text, /Estimated price/) })
-test('a brief is kept for the invoice page, in both languages, with prices added up here', async () => {
+test('a brief is kept for the invoice page as a quote request, in both languages, with no price', async () => {
   assert.equal((await post({ ...good, total: 1 })).status, 200); const [b] = kept, [mine, theirs] = JSON.parse(calls[1][1].body)
-  assert.deepEqual([b.who, b.email, b.total, b.quote, b.rounds, b.title], ['Sara', 'sara@example.com', 925, false, 2, 'Landing page']); assert.equal(b.items.reduce((n, i) => n + i.price, 0), b.total)
-  for (const i of b.items) { assert.match(i.name[0], /[\u0600-\u06ff]/); assert.doesNotMatch(i.name[1] + i.note[1], /[\u0600-\u06ff]/); assert.ok(i.note[0] && i.note[1]) }
+  assert.deepEqual([b.who, b.email, b.total, b.quote, b.title, b.note], ['Sara', 'sara@example.com', 0, true, 'An online store', 'A shop for my roses'])
+  assert.deepEqual(b.items, [{ name: ['متجر إلكتروني', 'An online store'], note: ['', ''], price: 0 }])
+  assert.deepEqual(b.facts.filter(([n]) => ['Budget', 'Needed'].includes(n)), [['Budget', '2,000 riyals'], ['Needed', '1 February 2027']])
   assert.match(mine.text + mine.html, /invoices\.fhdbssam\.com\/#request-abc123/); assert.doesNotMatch(theirs.text + theirs.html, /invoices\./)
 })
 test('if the invoice page cannot be reached, the emails still go and mine says so', async () => {

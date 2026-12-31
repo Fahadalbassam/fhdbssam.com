@@ -13,7 +13,7 @@ const FORM = `\n\n/estimate/*\n  ! Content-Security-Policy\n  Content-Security-P
 const KEEP = '\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n' + ['bag', 'web', 'scenes'].map(d => `\n/${d}/*\n  Cache-Control: public, max-age=86400\n`).join('')
 // /websites/ is the address to send to clients. It is the same page, opened at the website samples (portfolio.js), and a chat app shows this preview for it.
 function websites() {
-  const says = { title: 'فهد البسام | مواقع للأنشطة التجارية', description: 'نماذج مواقع جرّبها من جوالك، واحسب تكلفة موقعك.', url: 'https://fhdbssam.com/websites/', image: 'https://fhdbssam.com/share-websites.jpg', 'image:alt': 'ثلاثة نماذج مواقع' }
+  const says = { title: 'فهد البسام | مواقع للأنشطة التجارية', description: 'نماذج مواقع جرّبها من جوالك، وأرسل لي ما تحتاجه.', url: 'https://fhdbssam.com/websites/', image: 'https://fhdbssam.com/share-websites.jpg', 'image:alt': 'ثلاثة نماذج مواقع' }
   let page = readFileSync(`${OUT}/index.html`, 'utf8')
   const put = (find, value) => { if (!find.test(page)) throw new Error(`portfolio.html has no ${find}`); page = page.replace(find, (_, a, b) => a + value + b) }
   put(/(<title>)[^<]*(<\/title>)/, says.title); put(/(<meta name="description" content=")[^"]*(")/, says.description)
